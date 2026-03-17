@@ -2,6 +2,7 @@ using back_end;
 using back_end.Repositories;
 using back_end.Services;
 using Serilog;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +21,17 @@ builder.Services.AddProblemDetails();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 
+// 1. 先設定服務選項 (這部分放在 builder 區塊)
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // 實務練習時，清空已知網路以確保它讀取 Nginx 傳來的標頭
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 var app = builder.Build();
+Log.Information("server running...");
 
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();
@@ -30,7 +41,9 @@ if (app.Environment.IsDevelopment())
     // You can add Swagger here if needed
 }
 
-app.UseHttpsRedirection();
+app.UseForwardedHeaders();
+
+//app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
