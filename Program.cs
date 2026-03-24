@@ -2,13 +2,30 @@ using back_end;
 using back_end.Repositories;
 using back_end.Services;
 using Serilog;
+using Serilog.Settings.Configuration;
 using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Serilog Configuration
+// Serilog Configuration 
 builder.Host.UseSerilog((context, configuration) => 
     configuration.ReadFrom.Configuration(context.Configuration));
+
+
+//打包成一個檔時，serilog要這樣寫
+/*
+var readerOptions = new ConfigurationReaderOptions(
+    typeof(ConsoleLoggerConfigurationExtensions).Assembly, // 這是 Console Sink
+    typeof(FileLoggerConfigurationExtensions).Assembly    // 如果你有用 File Sink
+    // 有用到其他的 Sink (如 Seq, MSSqlServer) 也要在這邊加入
+);
+
+// 套用設定時帶入 readerOptions
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration, readerOptions)
+    .ReadFrom.Services(services)
+);
+*/
 
 // Add services to the container.
 builder.Services.AddControllers();
